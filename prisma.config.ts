@@ -25,7 +25,5 @@ export default {
     path: 'prisma/migrations',
     seed: 'tsx prisma/seed.ts',
   },
-  datasource: {
-    url: migrationUrl,
-  },
+  ...(migrationUrl ? { datasource: { url: migrationUrl } } : {}),
 };

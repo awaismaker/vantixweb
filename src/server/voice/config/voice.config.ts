@@ -25,5 +25,7 @@ export const VOICE_CONFIG = {
   ENABLED: process.env.NODE_ENV !== 'production' || process.env.VOICE_ASSISTANT_ENABLED === '1',
 
   /** Which live-call provider VoiceWidget instantiates - 'openai' (default) or 'livekit-gemini'. Both providers ship at once; this only picks which one a visitor's call goes through. */
-  PROVIDER: env.VOICE_PROVIDER,
+  get PROVIDER() {
+    return env.VOICE_PROVIDER;
+  },
 } as const;

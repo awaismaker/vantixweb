@@ -36,9 +36,13 @@ If asked something unrelated to Vantage or web design/development, politely say 
  */
 export const CHAT_CONFIG = {
   /** Local Ollama server. Never sent to the browser - only /api/chat/route.ts calls it. */
-  OLLAMA_URL: env.OLLAMA_BASE_URL,
+  get OLLAMA_URL() {
+    return env.OLLAMA_BASE_URL;
+  },
 
-  MODEL: env.OLLAMA_MODEL,
+  get MODEL() {
+    return env.OLLAMA_MODEL;
+  },
 
   /**
    * How many of the most recent messages (excluding the system prompt) are
