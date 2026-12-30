@@ -1,0 +1,491 @@
+// Vantix Web - database schema
+//
+// Uses standard @prisma/client generation.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Authentication
+// ---------------------------------------------------------------------------
+
+enum Role {
+  OWNER
+  ADMIN
+  EDITOR
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  /**
+   * Not unique on its own: one address may hold one account per role, e.g.
+   * `vantixweb.agency@gmail.com` as OWNER, ADMIN and EDITOR, each with its own
+   * password. The role is resolved from whichever password matches.
+   */
+  email         String
+  emailVerified DateTime?
+  image         String?
+
+  password      String?   @db.Text
+
+  role Role @default(EDITOR)
+
+  isActive    Boolean   @default(true)
+  lastLoginAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+
+  assignedLeads Lead[]    @relation("LeadAssignee")
+  leadNotes     LeadNote[]
+  auditLogs     AuditLog[]
+
+  @@unique([email, role])
+  @@index([role])
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum LeadKind {
+  PROJECT_ENQUIRY
+  DISCOVERY_CALL
+  START_PROJECT_ORDER
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL_SENT
+  NEGOTIATION
+  WON
+  LOST
+  ARCHIVED
+  SPAM
+}
+
+enum LeadEventType {
+  CREATED
+  STATUS_CHANGED
+  NOTE_ADDED
+  EMAIL_SENT
+  EMAIL_FAILED
+  MARKED_SPAM
+  EXPORTED
+  ERASED
+  ASSIGNED
+  UNASSIGNED
+  ARCHIVED
+  RESTORED
+  VIEWED
+  MARKED_READ
+  MARKED_UNREAD
+  DELETED
+  IMPORTED
+}
+
+enum PlanTier {
+  STARTER
+  PREMIUM
+  BUSINESS
+  UNLIMITED
+}
+
+enum PlanDuration {
+  ONE_YEAR
+  TWO_YEARS
+  THREE_YEARS
+  FOUR_YEARS
+}
+
+// ---------------------------------------------------------------------------
+// Client project orders
+// ---------------------------------------------------------------------------
+
+enum OrderStatus {
+  NEW
+  REVIEWING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+// ---------------------------------------------------------------------------
+// Models
+// ---------------------------------------------------------------------------
+
+model Lead {
+  id     String     @id @default(cuid())
+  kind   LeadKind   @default(PROJECT_ENQUIRY)
+  status LeadStatus @default(NEW)
+
+  name    String
+  email   String
+  company String?
+  phone   String?
+  website String?
+  budget  String?
+  message String? @db.Text
+
+  businessName    String?
+  projectScope    String?
+  talkingWebsite  Boolean @default(false)
+  
+  selectedPlan    PlanTier?
+  planDuration    PlanDuration?
+
+  payload Json @default("{}")
+
+  source String?
+  utm    Json?
+
+  ipHash    String?
+  userAgent String? @db.Text
+  spamScore Int     @default(0)
+
+  // Made optional so submissions don't fail if omitted
+  retentionExpiresAt DateTime?
+
+  isRead Boolean @default(false)
+  deletedAt DateTime?
+
+  assignedToId String?
+  assignedTo   User?      @relation("LeadAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  notes        LeadNote[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  booking Booking?
+  events  LeadEvent[]
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@index([retentionExpiresAt])
+  @@index([assignedToId])
+  @@index([isRead, deletedAt])
+  @@map("leads")
+}
+
+model LeadNote {
+  id     String @id @default(cuid())
+  leadId String
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  authorId    String?
+  author      User?   @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName  String
+  authorEmail String
+
+  content String @db.Text
+
+  history Json @default("[]")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([leadId, createdAt])
+  @@map("lead_notes")
+}
+
+model AuditLog {
+  id String @id @default(cuid())
+
+  actorId    String?
+  actor      User?   @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorEmail String?
+
+  action     String
+  entityType String
+  entityId   String
+
+  ipHash String?
+
+  before Json?
+  after  Json?
+
+  createdAt DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model Booking {
+  id     String @id @default(cuid())
+  leadId String @unique
+
+  preferredDate   DateTime
+  preferredWindow String
+  timezone        String
+  projectType     String?
+
+  confirmedAt     DateTime?
+  confirmedFor    DateTime?
+  calendarEventId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([confirmedFor])
+  @@map("bookings")
+}
+
+model LeadEvent {
+  id     String        @id @default(cuid())
+  leadId String
+  type   LeadEventType
+
+  meta Json @default("{}")
+
+  actorEmail String?
+
+  createdAt DateTime @default(now())
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId, createdAt])
+  @@map("lead_events")
+}
+
+// ---------------------------------------------------------------------------
+// Voice assistant
+// ---------------------------------------------------------------------------
+
+enum VoiceCallSource {
+  HOMEPAGE
+  START_PROJECT
+  DISCOVERY_CALL
+}
+
+enum VoiceConversationStatus {
+  ACTIVE
+  COMPLETED
+  ABANDONED
+  ERROR
+}
+
+enum VoiceSpeaker {
+  VISITOR
+  ASSISTANT
+}
+
+enum VoiceLeadQuality {
+  COLD
+  WARM
+  HOT
+  VERY_HOT
+}
+
+model VoiceSession {
+  id String @id @default(cuid())
+
+  visitorId String?
+
+  callSource VoiceCallSource
+
+  status VoiceConversationStatus @default(ACTIVE)
+
+  currentState String @default("idle")
+
+  startedAt       DateTime  @default(now())
+  endedAt         DateTime?
+  durationSeconds Int?
+
+  transcripts VoiceTranscript[]
+  report      VoiceReport?
+  analytics   VoiceAnalytics[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([callSource, createdAt])
+  @@index([status, createdAt])
+  @@map("voice_sessions")
+}
+
+model VoiceTranscript {
+  id        String       @id @default(cuid())
+  sessionId String
+  session   VoiceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  speaker VoiceSpeaker
+  text    String       @db.Text
+
+  confidence Float?
+  order Int
+
+  timestamp DateTime @default(now())
+
+  @@index([sessionId, order])
+  @@map("voice_transcripts")
+}
+
+model VoiceReport {
+  id        String       @id @default(cuid())
+  sessionId String       @unique
+  session   VoiceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  name    String?
+  email   String?
+  phone   String?
+  company String?
+
+  budget   String?
+  timeline String?
+
+  country String?
+  state   String?
+  city    String?
+
+  business       String?
+  projectType    String?
+  currentWebsite String?
+
+  requiredPages Json?
+  features      Json?
+  integrations  Json?
+
+  branding String?
+  deadline String?
+  urgency  String?
+
+  painPoints Json?
+  goals      Json?
+
+  traffic     String?
+  marketing   String?
+  seo         String?
+  hosting     String?
+  maintenance String?
+
+  notes   String? @db.Text
+  summary String? @db.Text
+
+  leadScore   Int?
+  leadQuality VoiceLeadQuality?
+  priority    String?
+  nextAction  String?               @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("voice_reports")
+}
+
+model VoiceAnalytics {
+  id        String       @id @default(cuid())
+  sessionId String
+  session   VoiceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  event String
+  meta  Json   @default("{}")
+
+  createdAt DateTime @default(now())
+
+  @@index([sessionId, createdAt])
+  @@map("voice_analytics")
+}
+
+// ---------------------------------------------------------------------------
+// Client project orders
+// ---------------------------------------------------------------------------
+
+/**
+ * A project intake submitted from /start-project.
+ *
+ * `id` is the client-facing reference (VX-1001, VX-1002, …), allocated from the
+ * `project_order_code_seq` sequence created in the accompanying migration. It
+ * is deliberately not a cuid: a client should be able to read their reference
+ * over the phone.
+ */
+model ProjectOrder {
+  id String @id
+
+  clientName  String
+  clientEmail String
+  clientPhone String?
+  companyName String?
+
+  serviceType String
+  /** Chosen plan tier; null on orders created before plan/duration replaced budget. */
+  plan         String?
+  /** Hosting/billing term for the chosen plan (1, 2 or 4 years). */
+  planDuration String?
+  /** Domain registration term for the chosen plan (1, 2, 3, 5 or 10 years); null on older orders. */
+  domainDuration String?
+  /** Legacy dollar bracket retained for orders created before the plan change. */
+  budgetRange String?
+
+  timeline String
+
+  projectDetails String @db.Text
+
+  status     OrderStatus @default(NEW)
+  adminNotes String?     @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@index([clientEmail])
+  @@map("project_orders")
+}

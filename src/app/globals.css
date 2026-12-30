@@ -1,0 +1,299 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   Design tokens — the single source of truth for the whole visual system.
+   ========================================================================== */
+@theme {
+  /* Surfaces */
+  --color-ink: #0b0f19;
+  --color-ink-2: #0e1320;
+  --color-ink-3: #131a29;
+  --color-ink-4: #1a2233;
+
+  /* Accent */
+  --color-accent: #fe7743;
+  --color-accent-2: #ff9b6a;
+  --color-accent-3: #d95a26;
+
+  /* Type */
+  --color-bone: #ffffff;
+  --color-muted: #9aa4b8;
+  --color-muted-2: #6b7688;
+
+  /* Hairlines */
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-2: rgba(255, 255, 255, 0.14);
+
+  /* Typography */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-display), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: var(--font-editorial), 'Iowan Old Style', Georgia, serif;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+
+  --animate-float-slow: float-slow 14s ease-in-out infinite;
+  --animate-float-slower: float-slow 22s ease-in-out infinite;
+  --animate-marquee: marquee 44s linear infinite;
+  --animate-pulse-glow: pulse-glow 6s ease-in-out infinite;
+  --animate-caret: caret 1.4s steps(1) infinite;
+
+  /* Elevation. Every card in the system uses one of these three, so depth
+     stays consistent instead of being re-invented per component. */
+  --shadow-lift: 0 1px 0 0 rgba(255, 255, 255, 0.06) inset, 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+  --shadow-glow: 0 0 0 1px rgba(254, 119, 67, 0.28), 0 20px 70px -20px rgba(254, 119, 67, 0.45);
+  --shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.07) inset, 0 2px 4px -2px rgba(0, 0, 0, 0.5),
+    0 24px 48px -24px rgba(0, 0, 0, 0.7), 0 48px 96px -48px rgba(0, 0, 0, 0.9);
+  --shadow-card-hover: 0 1px 0 0 rgba(255, 255, 255, 0.11) inset, 0 2px 4px -2px rgba(0, 0, 0, 0.5),
+    0 36px 72px -28px rgba(0, 0, 0, 0.8), 0 64px 120px -48px rgba(0, 0, 0, 0.95);
+  --shadow-btn: 0 1px 0 0 rgba(255, 255, 255, 0.4) inset, 0 1px 2px 0 rgba(0, 0, 0, 0.3),
+    0 8px 20px -6px rgba(254, 119, 67, 0.5), 0 20px 48px -16px rgba(254, 119, 67, 0.42);
+  --shadow-btn-hover: 0 1px 0 0 rgba(255, 255, 255, 0.5) inset, 0 1px 2px 0 rgba(0, 0, 0, 0.3),
+    0 12px 28px -6px rgba(254, 119, 67, 0.62), 0 28px 64px -16px rgba(254, 119, 67, 0.55);
+
+  /* A quieter cousin of --shadow-glow, sized for a KPI card catching a hover
+     rather than a hero CTA demanding attention. */
+  --shadow-glow-soft: 0 0 0 1px rgba(254, 119, 67, 0.16), 0 16px 48px -20px rgba(254, 119, 67, 0.32);
+
+  --animate-shimmer: shimmer 2.2s ease-in-out infinite;
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -3.5%, 0) scale(1.04);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--color-line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: auto; /* Lenis owns scrolling */
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: #0b0f19;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* Only paint the ring for keyboard users, never on mouse press. */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0b0f19;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #222b3d;
+    border-radius: 99px;
+    border: 2px solid #0b0f19;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2f3a50;
+  }
+}
+
+/* ==========================================================================
+   Component-level primitives used in more than one place
+   ========================================================================== */
+@utility glass {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(255, 255, 255, 0.018) 42%,
+    rgba(255, 255, 255, 0.008) 100%
+  );
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--color-line);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+/* A single bright hairline along the top edge — the cheapest, most reliable
+   way to make a dark surface read as a physical panel catching light. */
+@utility edge-light {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(255, 255, 255, 0.2) 22%,
+      rgba(255, 255, 255, 0.28) 50%,
+      rgba(255, 255, 255, 0.2) 78%,
+      transparent
+    );
+  }
+}
+
+/* Hairline that fades at both ends, so dividers never look like hard cuts. */
+@utility rule-soft {
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--color-line-2) 18%, var(--color-line-2) 82%, transparent);
+}
+
+/* Figures in stats, prices and metrics must not jitter between weights. */
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+@utility text-balance-tight {
+  text-wrap: balance;
+  letter-spacing: -0.04em;
+}
+
+/* Loading placeholder: a soft gradient sweep rather than a flat opacity pulse
+   — reads as "content is arriving" instead of "something is broken and
+   blinking". Automatically stilled by the reduced-motion block below, since it
+   is a plain CSS animation like everything else in this file. */
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.045);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+    animation: var(--animate-shimmer);
+  }
+}
+
+/* Hairline grid used as a quiet background texture */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+@utility bg-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+}
+
+/* Gradient text that never looks cheap: white → warm white, accent only as a hint */
+@utility text-sheen {
+  background-image: linear-gradient(180deg, #ffffff 0%, #ffffff 46%, #b9c0cf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ==========================================================================
+   Accessibility — honour the OS reduced-motion setting everywhere
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Pinned, scroll-scrubbed sections only ever hide content from JavaScript, and
+   only inside a `(prefers-reduced-motion: no-preference)` matchMedia. So with
+   JS off, or reduced motion on, every section renders fully visible and static
+   with no extra styling needed here. `html.reduced-motion` is set by
+   SmoothScroll as a hook for anything that needs to opt out explicitly. */

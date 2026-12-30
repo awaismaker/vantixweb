@@ -1,0 +1,30 @@
+# Line endings are normalised here rather than through each developer's
+# core.autocrlf setting, so the repository behaves identically on Windows
+# workstations and the Ubuntu runners used by CI.
+#
+# `eol=lf` means: store LF in the repository AND check out LF in the working
+# tree. Without it, a Windows checkout produces CRLF files that then show up as
+# whole-file diffs the moment a Linux machine touches them.
+* text=auto eol=lf
+
+# Keep shell scripts LF even if someone overrides the rule above.
+*.sh text eol=lf
+
+# Lockfiles are generated. Collapsing them in diffs keeps reviews readable.
+package-lock.json linguist-generated=true -diff
+
+# Binary assets must never be line-ending converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.mp4 binary
+*.webm binary

@@ -1,0 +1,13 @@
+# Python virtual environment for the local faster-whisper STT server -
+# entirely separate from this package's Node tooling (see README.md).
+whisper-env/
+__pycache__/
+*.pyc
+
+# Downloaded Piper voice model files (~60MB+ each) - fetched from the public
+# rhasspy/piper-voices Hugging Face repo, not something to commit.
+voices/
+
+# Local test artifacts
+test-audio.wav
+*.test.wav
