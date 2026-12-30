@@ -4,6 +4,9 @@ import { CHAT_CONFIG } from '@/server/chat/chat.config';
 import { getRequestMeta } from '@/server/http/request-meta';
 import { logger } from '@/server/logger';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 const log = logger.child('api.chat.extract');
 
 const MAX_TURNS = 60;

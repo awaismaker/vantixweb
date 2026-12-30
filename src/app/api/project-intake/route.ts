@@ -4,6 +4,9 @@ import { getRequestMeta } from '@/server/http/request-meta';
 import { isAppError, ValidationError } from '@/server/errors';
 import { logger } from '@/server/logger';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 /**
  * Real backend submission for the "Start a project" chat flow
  * (ChatOverlay -> ProjectReviewCard). Not the same endpoint as the legacy

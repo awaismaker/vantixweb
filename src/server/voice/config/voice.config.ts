@@ -21,9 +21,17 @@ export const VOICE_CONFIG = {
   /** Defensive cap on a single transcript line - a runaway provider should not be able to write an unbounded row. */
   MAX_TRANSCRIPT_TEXT_LENGTH: 4000,
 
-  /** Sprint 5.1 ships the widget disabled by default in production until Sprint 5.2 has something real behind it. Development always sees it, so the whole shell is exercisable while it's being built. */
-  ENABLED: process.env.NODE_ENV !== 'production' || process.env.VOICE_ASSISTANT_ENABLED === '1',
+  /**
+   * Sprint 5.1 ships the widget disabled by default in production until Sprint 5.2 has something real behind it. Development always sees it, so the whole shell is exercisable while it's being built. Getter so importing this config never reads runtime env at build time.
+   */
+  get ENABLED() {
+    return process.env.NODE_ENV !== 'production' || process.env.VOICE_ASSISTANT_ENABLED === '1';
+  },
 
-  /** Which live-call provider VoiceWidget instantiates - 'openai' (default) or 'livekit-gemini'. Both providers ship at once; this only picks which one a visitor's call goes through. */
-  PROVIDER: env.VOICE_PROVIDER,
+  /**
+   * Which live-call provider VoiceWidget instantiates - 'openai' (default) or 'livekit-gemini'. Both providers ship at once; this only picks which one a visitor's call goes through. Getter so importing this config does not trigger env validation during Next.js build.
+   */
+  get PROVIDER() {
+    return env.VOICE_PROVIDER;
+  },
 } as const;

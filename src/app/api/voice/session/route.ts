@@ -7,6 +7,9 @@ import { VOICE_CALL_STATES } from '@/server/voice/types/state';
 import { isAppError } from '@/server/errors';
 import { logger } from '@/server/logger';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 /**
  * POST creates a session (the widget's very first network call, the moment
  * someone opens it). PATCH records a UI state transition. GET re-fetches a

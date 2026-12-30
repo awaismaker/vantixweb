@@ -5,6 +5,9 @@ import { VOICE_CALL_SOURCES, type VoiceCallSource } from '@/server/voice/types/s
 import { isAppError } from '@/server/errors';
 import { logger } from '@/server/logger';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 const log = logger.child('api.voice.livekit-token');
 
 const schema = z.object({

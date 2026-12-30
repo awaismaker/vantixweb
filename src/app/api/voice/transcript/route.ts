@@ -5,6 +5,9 @@ import { VOICE_CONFIG } from '@/server/voice/config/voice.config';
 import { isAppError } from '@/server/errors';
 import { logger } from '@/server/logger';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 const log = logger.child('api.voice.transcript');
 
 const appendSchema = z.object({

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { CHAT_CONFIG } from '@/server/chat/chat.config';
 import { logger } from '@/server/logger';
 
+export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const log = logger.child('api.chat');

@@ -6,6 +6,7 @@ import { handlers } from '@/auth';
  * Node runtime is required (not Edge) because the Prisma adapter runs here to
  * read and write session rows.
  */
+export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export const { GET, POST } = handlers;

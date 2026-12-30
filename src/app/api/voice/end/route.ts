@@ -4,6 +4,9 @@ import { endVoiceConversation } from '@/server/voice/pipeline/pipeline';
 import { isAppError } from '@/server/errors';
 import { logger } from '@/server/logger';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 const log = logger.child('api.voice.end');
 
 const schema = z.object({
