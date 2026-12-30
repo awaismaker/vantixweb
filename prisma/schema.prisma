@@ -1,13 +1,18 @@
 // Vantix Web - database schema
 //
-// Uses standard @prisma/client generation.
+// The generated client is written to src/generated/prisma (gitignored), so
+// `prisma generate` must run before typecheck/build in CI. `url` uses the
+// pooled runtime connection; `directUrl` is used by migrations/introspection.
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
 }
 
 // ---------------------------------------------------------------------------

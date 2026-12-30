@@ -169,7 +169,7 @@ async function seedUsers() {
 
   for (const user of users) {
     await prisma.user.upsert({
-      where: { email: user.email },
+      where: { email_role: { email: user.email, role: user.role } },
       update: { 
         name: user.name, 
         role: user.role, 
