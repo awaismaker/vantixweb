@@ -15,9 +15,6 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import { PrismaPg } from '@prisma/adapter-pg';
-// Import directly from generated client directory
-// @ts-ignore
-// Replace line 19 with:
 import { PrismaClient, LeadEventType, LeadKind, LeadStatus, Role } from '../src/generated/prisma/client';
 
 const connectionString = process.env.DATABASE_URL;
@@ -169,7 +166,7 @@ async function seedUsers() {
 
   for (const user of users) {
     await prisma.user.upsert({
-      where: { email: user.email },
+      where: { email_role: { email: user.email, role: user.role } },
       update: { 
         name: user.name, 
         role: user.role, 
